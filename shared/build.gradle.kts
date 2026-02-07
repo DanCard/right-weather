@@ -62,9 +62,22 @@ kotlin {
             }
         }
 
+        val commonTest by getting {
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.test)
+            }
+        }
+
         val desktopMain by getting {
             dependencies {
                 implementation(libs.ktor.client.java)
+                implementation(libs.sqldelight.jvm.driver)
+            }
+        }
+
+        val desktopTest by getting {
+            dependencies {
                 implementation(libs.sqldelight.jvm.driver)
             }
         }

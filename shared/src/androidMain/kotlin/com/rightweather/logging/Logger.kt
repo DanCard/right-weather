@@ -1,14 +1,19 @@
 package com.rightweather.logging
 
-import android.util.Log
-
 actual object Logger {
     actual fun log(level: LogLevel, tag: String, message: String) {
-        when (level) {
-            LogLevel.DEBUG -> Log.d(tag, message)
-            LogLevel.INFO -> Log.i(tag, message)
-            LogLevel.WARN -> Log.w(tag, message)
-            LogLevel.ERROR -> Log.e(tag, message)
+        try {
+            val log = Class.forName("android.util.Log")
+            val methodName = when (level) {
+                LogLevel.DEBUG -> "d"
+                LogLevel.INFO -> "i"
+                LogLevel.WARN -> "w"
+                LogLevel.ERROR -> "e"
+            }
+            log.getMethod(methodName, String::class.java, String::class.java)
+                .invoke(null, tag, message)
+        } catch (_: Exception) {
+            println("${level.name[0]}/$tag: $message")
         }
     }
 }

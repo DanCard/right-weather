@@ -22,6 +22,10 @@
 # Shared module
 /shared/build
 
+# Desktop module
+/desktop/build
+*.db
+
 # iOS
 *.xcworkspace
 *.xcuserdata

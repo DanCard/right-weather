@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "right-weather"
 include(":shared")
+include(":desktop")
