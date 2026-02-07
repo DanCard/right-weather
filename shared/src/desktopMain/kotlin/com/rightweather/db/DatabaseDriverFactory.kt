@@ -6,7 +6,11 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 actual class DatabaseDriverFactory {
     actual fun createDriver(): SqlDriver {
         val driver = JdbcSqliteDriver("jdbc:sqlite:right_weather.db")
-        RightWeatherDatabase.Schema.create(driver)
+        try {
+            RightWeatherDatabase.Schema.create(driver)
+        } catch (_: Exception) {
+            // DB already exists — tables already created
+        }
         return driver
     }
 }
