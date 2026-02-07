@@ -1,0 +1,64 @@
+CREATE TABLE weather_data (
+    date TEXT NOT NULL,
+    locationLat REAL NOT NULL,
+    locationLon REAL NOT NULL,
+    locationName TEXT NOT NULL,
+    highTemp INTEGER,
+    lowTemp INTEGER,
+    currentTemp INTEGER,
+    condition TEXT NOT NULL,
+    isActual INTEGER NOT NULL,
+    isClimateNormal INTEGER NOT NULL DEFAULT 0,
+    source TEXT NOT NULL DEFAULT 'Unknown',
+    stationId TEXT,
+    fetchedAt INTEGER NOT NULL,
+    PRIMARY KEY (date, source)
+);
+
+CREATE INDEX weather_data_location ON weather_data(locationLat, locationLon);
+
+getWeatherForDate:
+SELECT * FROM weather_data
+WHERE date = :date
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1;
+
+getWeatherForDateBySource:
+SELECT * FROM weather_data
+WHERE date = :date
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+AND source = :source
+ORDER BY fetchedAt DESC
+LIMIT 1;
+
+getWeatherRangeBySource:
+SELECT * FROM weather_data
+WHERE date >= :startDate AND date <= :endDate
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+AND source = :source
+ORDER BY date ASC;
+
+getWeatherHistory:
+SELECT * FROM weather_data
+WHERE locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+ORDER BY date DESC;
+
+getWeatherRange:
+SELECT * FROM weather_data
+WHERE date >= :startDate AND date <= :endDate
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+ORDER BY date ASC;
+
+insertWeather:
+INSERT OR REPLACE INTO weather_data(date, locationLat, locationLon, locationName, highTemp, lowTemp, currentTemp, condition, isActual, isClimateNormal, source, stationId, fetchedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteOldData:
+DELETE FROM weather_data WHERE fetchedAt < :cutoffTime;
+
+getLatestWeather:
+SELECT * FROM weather_data ORDER BY fetchedAt DESC LIMIT 1;

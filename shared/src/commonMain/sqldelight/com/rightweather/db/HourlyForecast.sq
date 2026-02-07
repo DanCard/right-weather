@@ -1,0 +1,36 @@
+CREATE TABLE hourly_forecasts (
+    dateTime TEXT NOT NULL,
+    locationLat REAL NOT NULL,
+    locationLon REAL NOT NULL,
+    temperature REAL NOT NULL,
+    condition TEXT NOT NULL,
+    source TEXT NOT NULL,
+    fetchedAt INTEGER NOT NULL,
+    PRIMARY KEY (dateTime, source, locationLat, locationLon)
+);
+
+CREATE INDEX hourly_forecasts_location ON hourly_forecasts(locationLat, locationLon);
+
+getHourlyForecasts:
+SELECT * FROM hourly_forecasts
+WHERE locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+AND dateTime >= :startDateTime
+AND dateTime <= :endDateTime
+ORDER BY dateTime ASC;
+
+getHourlyForecastsBySource:
+SELECT * FROM hourly_forecasts
+WHERE locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+AND dateTime >= :startDateTime
+AND dateTime <= :endDateTime
+AND source = :source
+ORDER BY dateTime ASC;
+
+insertHourlyForecast:
+INSERT OR REPLACE INTO hourly_forecasts(dateTime, locationLat, locationLon, temperature, condition, source, fetchedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+deleteOldForecasts:
+DELETE FROM hourly_forecasts WHERE fetchedAt < :cutoffTime;

@@ -1,0 +1,23 @@
+CREATE TABLE app_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp INTEGER NOT NULL,
+    tag TEXT NOT NULL,
+    message TEXT NOT NULL,
+    level TEXT NOT NULL DEFAULT 'INFO'
+);
+
+insert:
+INSERT INTO app_logs(timestamp, tag, message, level)
+VALUES (?, ?, ?, ?);
+
+getRecentLogs:
+SELECT * FROM app_logs ORDER BY timestamp DESC LIMIT :limit;
+
+getLogsByTag:
+SELECT * FROM app_logs WHERE tag = :tag ORDER BY timestamp DESC;
+
+deleteOldLogs:
+DELETE FROM app_logs WHERE timestamp < :cutoff;
+
+getCount:
+SELECT COUNT(*) FROM app_logs;

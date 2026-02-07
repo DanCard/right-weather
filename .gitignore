@@ -1,0 +1,28 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Kotlin
+*.class
+
+# Android
+/android/build
+/android/app/build
+
+# Shared module
+/shared/build
+
+# iOS
+*.xcworkspace
+*.xcuserdata
+Pods/

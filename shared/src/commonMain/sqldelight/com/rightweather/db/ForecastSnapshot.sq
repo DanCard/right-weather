@@ -1,0 +1,63 @@
+CREATE TABLE forecast_snapshots (
+    targetDate TEXT NOT NULL,
+    forecastDate TEXT NOT NULL,
+    locationLat REAL NOT NULL,
+    locationLon REAL NOT NULL,
+    highTemp INTEGER,
+    lowTemp INTEGER,
+    condition TEXT NOT NULL,
+    source TEXT NOT NULL,
+    fetchedAt INTEGER NOT NULL,
+    PRIMARY KEY (targetDate, forecastDate, locationLat, locationLon, source, fetchedAt)
+);
+
+CREATE INDEX forecast_snapshots_location ON forecast_snapshots(locationLat, locationLon);
+
+getForecastForDate:
+SELECT * FROM forecast_snapshots
+WHERE targetDate = :targetDate
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+ORDER BY forecastDate DESC, fetchedAt DESC
+LIMIT 1;
+
+getSpecificForecast:
+SELECT * FROM forecast_snapshots
+WHERE targetDate = :targetDate
+AND forecastDate = :forecastDate
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+ORDER BY fetchedAt DESC
+LIMIT 1;
+
+getForecastForDateBySource:
+SELECT * FROM forecast_snapshots
+WHERE targetDate = :targetDate
+AND forecastDate = :forecastDate
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+AND source = :source
+ORDER BY fetchedAt DESC
+LIMIT 1;
+
+getForecastsInRange:
+SELECT * FROM forecast_snapshots
+WHERE locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+AND targetDate >= :startDate
+AND targetDate <= :endDate
+ORDER BY targetDate ASC, forecastDate DESC;
+
+insertSnapshot:
+INSERT OR REPLACE INTO forecast_snapshots(targetDate, forecastDate, locationLat, locationLon, highTemp, lowTemp, condition, source, fetchedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteOldSnapshots:
+DELETE FROM forecast_snapshots WHERE fetchedAt < :cutoffTime;
+
+getForecastEvolution:
+SELECT * FROM forecast_snapshots
+WHERE targetDate = :targetDate
+AND locationLat BETWEEN :lat - 0.1 AND :lat + 0.1
+AND locationLon BETWEEN :lon - 0.1 AND :lon + 0.1
+ORDER BY forecastDate ASC, fetchedAt ASC;
